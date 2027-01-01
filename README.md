@@ -1,29 +1,68 @@
-# Bookstore Management System (COE528)
+# Bookstore Application
 
-A Java-based desktop bookstore application built using Object-Oriented Analysis and Design principles, featuring a single-window graphical user interface (GUI), persistent file storage, and the State Design Pattern.
+A GUI bookstore app with a rewards program. The owner manages books and customers, and customers buy books, earn points and redeem them for discounts.
 
----
+**Object-oriented design · State design pattern · GUI · File persistence**
 
-## Key Features
+## Features
 
-* **Role-Based Authentication:** Supports two distinct user types—an Owner (`admin`/`admin`) and multiple Customers—with secure login validation.
-* **Single-Window GUI Architecture:** Dynamic screen navigation that replaces views (Login, Owner View, Customer View) within a single window rather than opening multiple dialogs.
-* **State Design Pattern:** Manages customer membership tiers (`SilverState` for < 1,000 points, `GoldState` for ≥ 1,000 points) dynamically to calculate point redemptions ($1 discount per 100 points) and loyalty rewards (10 points per $1 spent).
-* **Data Persistence:** Reads inventory and customer records from text files (`Books.txt` and `Customers.txt`) on startup and overwrites them upon application exit to maintain accurate records.
-* **Comprehensive Error Handling:** Validates user inputs, handles missing file errors, prevents negative final pricing, and restricts invalid login details.
+**Owner**
+- Add, view and delete books
+- Add, view and delete customers
 
----
+**Customer**
+- View name, points, membership status and available books
+- Select books with checkboxes
+- Buy directly, or redeem points and buy
+- See the final cost, updated points and status
 
-## Technical Stack & Concepts
-* **Language:** Java
-* **Design Patterns:** State Design Pattern, Object-Oriented Programming (Encapsulation, Inheritance, Modularity)
-* **UI Framework:** Java GUI / Swing components
-* **Data Storage:** Flat-file persistence (`Books.txt`, `Customers.txt`)
+**Application**
+- Single window: screens are swapped instead of opening new windows
+- Data is loaded from `Books.txt` and `Customers.txt` at startup and saved on close
+- Errors are shown for invalid logins, empty or badly formatted input, empty selections and unreadable files
 
----
+## Rewards rules
 
-## How to Run
-1. Clone or download the repository to your local machine.
-2. Open the project in your preferred Java IDE (such as NetBeans).
-3. Ensure that the data files (`Books.txt` and `Customers.txt`) are present in the root directory for proper data loading.
-4. Run the main application class to launch the single-window login interface.
+| Rule | Value |
+|---|---|
+| Redeeming | 100 points = $1 off |
+| Earning | 10 points per $1 of final cost |
+| Silver status | Fewer than 1,000 points |
+| Gold status | 1,000 points or more |
+
+A discount never takes the total below $0.
+
+## State design pattern
+
+Membership status changes as customers earn and redeem points, so it is modelled with the State pattern instead of repeated conditional checks.
+
+```mermaid
+classDiagram
+    class Customer
+    class CustomerState {
+        <<interface>>
+    }
+    class SilverState
+    class GoldState
+    Customer --> CustomerState : current state
+    CustomerState <|.. SilverState
+    CustomerState <|.. GoldState
+```
+
+- **Context:** `Customer`
+- **State interface:** `CustomerState`
+- **Concrete states:** `SilverState`, `GoldState`
+
+## Using the app
+
+1. Launch the application.
+2. Log in as the owner with `admin` / `admin` to add books and customers.
+3. Log out, then log in as a customer.
+4. Select books and choose **Buy** or **Redeem Points and Buy**.
+
+The owner login is a fixed credential set by the course requirements and is not suitable for real-world use.
+
+## Author
+
+**Ridika Tabassum**
+Developed for COE 528, Object-Oriented Analysis (2026)
